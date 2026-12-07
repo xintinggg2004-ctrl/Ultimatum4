@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimatum Game – SEU332 Group 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+  --primary:#1d4ed8; --primary-dark:#1e40af; --primary-soft:#eff6ff;
+  --green:#16a34a; --green-soft:#f0fdf4; --red:#dc2626; --red-soft:#fef2f2;
+  --amber:#b45309; --amber-soft:#fffbeb; --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 56px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.mt{margin-top:24px}
+h2{font-size:24px;margin:0 0 8px;letter-spacing:-.01em}
+
+/* Pages */
+.page{display:none}
+.page.active{display:block;animation:pageIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Buttons */
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .15s,background .15s,opacity .2s;text-decoration:none;line-height:1.2}
+.btn:active{transform:scale(.97)}
+.btn svg{width:19px;height:19px;flex:none}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(29,78,216,.22)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{background:var(--soft)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.25)}
+.btn-green:hover{background:#15803d}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 8px 20px rgba(220,38,38,.25)}
+.btn-red:hover{background:#b91c1c}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-lg{padding:17px 28px;font-size:17px}
+.full{width:100%}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn-row.spread{justify-content:space-between}
+.btn-row.mid{justify-content:center}
+
+/* Intro */
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:7px 13px;border-radius:999px}
+.title{font-size:clamp(40px,9vw,64px);line-height:1.02;margin:20px 0 12px;font-weight:800;letter-spacing:-.03em}
+.title span{color:var(--primary)}
+.caption{font-size:17px;color:var(--muted);margin:0 0 26px;line-height:1.55;max-width:560px}
+.box{border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;background:var(--soft);line-height:1.7;font-size:15px}
+.box p{margin:0 0 12px}.box p:last-child{margin:0}
+.intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+@media(max-width:520px){.intro-actions{grid-template-columns:1fr}}
+.coins{display:flex;gap:8px;margin-top:18px}
+.coin{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+
+/* Demographics */
+.progress{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.progress-bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--primary);border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.progress-text{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.q-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;min-height:340px}
+.q-in{animation:qIn .35s ease both}
+@keyframes qIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.q-num{font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.08em}
+.q-title{font-size:21px;line-height:1.35;margin:6px 0 6px}
+.q-hint{color:var(--muted);margin:0 0 4px;font-size:14px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.opt .tick{width:24px;height:24px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;flex:none;transition:all .2s;color:transparent}
+.opt .tick svg{width:15px;height:15px}
+.opt.selected{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px rgba(29,78,216,.08)}
+.opt.selected .tick{background:var(--primary);border-color:var(--primary);color:#fff}
+@media(hover:hover){.opt:hover{animation:bounce .55s ease}}
+.opt.pop{animation:bounce .55s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}55%{transform:translateY(0)}75%{transform:translateY(-2px)}}
+.demo-nav{margin-top:20px}
+
+/* Slider */
+.sl{padding:52px 4px 0;user-select:none;-webkit-user-select:none}
+.sl-hit{position:relative;padding:16px 0;cursor:pointer;touch-action:none}
+.sl-bar{position:relative;height:10px;border-radius:99px;background:var(--line)}
+.sl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#93c5fd,var(--primary))}
+.sl-handle{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 4px 14px rgba(29,78,216,.3);outline:none;transition:box-shadow .2s}
+.sl-handle:focus-visible{box-shadow:0 0 0 5px rgba(29,78,216,.25)}
+.sl-hit.dragging .sl-handle{box-shadow:0 0 0 8px rgba(29,78,216,.15),0 4px 14px rgba(29,78,216,.3)}
+.sl-bubble{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:6px 11px;border-radius:9px;white-space:nowrap;pointer-events:none}
+.sl-bubble:after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink)}
+.sl.untouched .sl-bubble{background:#94a3b8}.sl.untouched .sl-bubble:after{border-top-color:#94a3b8}
+.sl-ticks{position:relative;height:18px;margin-top:2px;font-size:12px;font-weight:600;color:#94a3b8}
+.sl-ticks span{position:absolute;transform:translateX(-50%)}
+.sl-labels{display:flex;justify-content:space-between;gap:20px;margin-top:12px;font-size:14px;font-weight:700;color:var(--ink)}
+.sl-labels span{max-width:46%}
+.sl-labels span:last-child{text-align:right}
+.sl-help{font-size:13px;color:var(--muted);margin:18px 0 0;text-align:center}
+
+/* Waiting room */
+.wait-card{border:1px solid var(--line);border-radius:var(--radius);padding:34px 24px;text-align:center}
+.role-badge{display:inline-block;font-weight:800;font-size:14px;padding:8px 16px;border-radius:999px;background:var(--primary-soft);color:var(--primary)}
+.room-code{margin-top:10px;font-size:13px;color:var(--muted)}
+.room-code b{font-family:ui-monospace,Menlo,monospace;color:var(--ink);letter-spacing:.12em;font-size:15px}
+.players{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0 22px}
+.avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--primary);color:#fff;position:relative}
+.avatar.empty{background:#fff;color:#94a3b8;border:2px dashed #cbd5e1;animation:pulse 1.6s ease-in-out infinite}
+.avatar.joined{animation:popIn .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.94);opacity:.6}}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.dots{display:flex;gap:6px}
+.dots span{width:8px;height:8px;border-radius:50%;background:#cbd5e1;animation:dot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+.dots.done span{background:var(--green);animation:none}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-6px);opacity:1}}
+.wait-actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:24px}
+
+/* Explanation */
+.rules{border:1px solid var(--line);border-radius:var(--radius);padding:24px;line-height:1.7;font-size:15px}
+.rules p{margin:0 0 12px}
+.rules ul{margin:0 0 12px;padding-left:20px}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:22px 0}
+.tl{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;background:#fff}
+.tl .r{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.tl .amt{font-size:clamp(14px,3.6vw,19px);font-weight:800;margin-top:2px;color:var(--primary);letter-spacing:-.02em}
+.tl.final{border-color:#fecaca;background:var(--red-soft)}
+.tl.final .r,.tl.final .amt{color:var(--red)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.role{border-radius:14px;padding:14px;font-size:14px;line-height:1.5}
+.role b{display:block;font-size:15px;margin-bottom:2px}
+.role.p1{background:var(--primary-soft)}.role.p2{background:#f5f3ff}
+@media(max-width:520px){.roles{grid-template-columns:1fr}}
+.warn{background:var(--amber-soft);border:1px solid #fde68a;color:var(--amber);border-radius:14px;padding:13px 15px;font-weight:600;font-size:14px;line-height:1.5}
+.example{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:14px;margin-top:14px}
+
+/* Game */
+.tracker{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.trk{border:1.5px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;font-weight:700;color:#94a3b8;background:#fff;transition:all .3s}
+.trk b{display:block;font-size:13px;color:inherit}
+.trk.current{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.trk.rej{border-color:#fecaca;color:var(--red);background:var(--red-soft)}
+.trk.acc{border-color:#bbf7d0;color:var(--green);background:var(--green-soft)}
+.pot-card{text-align:center;margin-bottom:18px}
+.pot{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.who{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;animation:qIn .35s ease both}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 20px}
+.split-box{border-radius:14px;padding:14px;text-align:center}
+.split-box span{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.split-box b{display:block;font-size:28px;margin-top:2px}
+.split-box.keep{background:var(--primary-soft);color:var(--primary)}
+.split-box.offer{background:#f5f3ff;color:#6d28d9}
+.waiting-box{text-align:center;padding:12px 0}
+.waiting-box .dots{justify-content:center;margin:18px 0}
+.spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--primary);animation:spin .9s linear infinite;margin:6px auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Flip card */
+.flip{perspective:1100px;width:100%;max-width:360px;height:230px;margin:18px auto 6px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.flipped{cursor:default}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip:not(.flipped):hover .flip-inner{transform:rotateY(8deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.front{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.18),transparent 40%),linear-gradient(135deg,#1d4ed8,#6d28d9);box-shadow:0 18px 40px rgba(29,78,216,.3)}
+.front .qm{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:32px;font-weight:800;margin-bottom:12px}
+.front .t{font-weight:800;font-size:18px}
+.front small{opacity:.8;margin-top:6px;font-weight:600}
+.back{background:#fff;border:2px solid var(--primary);transform:rotateY(180deg);box-shadow:0 18px 40px rgba(15,23,42,.1);line-height:1.35}
+.back .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 8px}
+.back .big.offer{color:var(--green)}
+.resp-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.fade-in{animation:qIn .4s ease both}
+
+/* Banner + modal + toast */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:20px;animation:fadeIn .25s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.dialog{background:#fff;border-radius:22px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:popIn .4s cubic-bezier(.2,1.3,.4,1) both}
+.dialog .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:30px;font-weight:800}
+.dialog .ic.ok{background:var(--green-soft);color:var(--green)}
+.dialog .ic.no{background:var(--red-soft);color:var(--red)}
+.dialog .ic.info{background:var(--primary-soft);color:var(--primary)}
+.dialog h3{margin:0 0 8px;font-size:20px}
+.dialog p{margin:0;color:var(--muted);line-height:1.55}
+.dialog .btn-row{margin-top:22px}
+.dialog .btn-row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center}
+.toast{visibility:hidden}.toast.show{transform:translate(-50%,0);visibility:visible}
+
+/* Summary */
+.result-card{border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:20px}
+.result-card.ok{background:var(--green-soft);border:1px solid #bbf7d0}
+.result-card.no{background:var(--red-soft);border:1px solid #fecaca}
+.result-card .label{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.result-card.ok .label{color:var(--green)}.result-card.no .label{color:var(--red)}
+.result-card h2{font-size:26px;margin:6px 0 14px}
+.payouts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.payout{background:#fff;border-radius:14px;padding:14px}
+.payout span{font-size:12px;font-weight:700;color:var(--muted)}
+.payout b{display:block;font-size:26px}
+.payout.me{outline:2px solid var(--primary)}
+.you-earned{margin-top:14px;font-weight:700}
+.you-earned b{color:var(--primary);font-size:20px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.no{background:var(--red-soft);color:var(--red)}
+.sec-title{font-size:16px;margin:26px 0 12px}
+
+/* Dashboard */
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:9px;cursor:pointer;color:var(--muted);transition:all .2s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.seg button[data-f=accepted].on{color:var(--green)}
+.seg button[data-f=rejected].on{color:var(--red)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.toolbar .btn{padding:10px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat span{font-size:12px;font-weight:700;color:var(--muted)}
+.stat b{display:block;font-size:26px;margin-top:2px;letter-spacing:-.02em}
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:620px){.charts{grid-template-columns:1fr}}
+.chart-box{border:1px solid var(--line);border-radius:14px;padding:14px}
+.chart-box h4{margin:0 0 10px;font-size:14px}
+.chart-box .cv{position:relative;height:220px}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.dec{font-weight:700}
+.dec.ok{color:var(--green)}.dec.no{color:var(--red)}
+
+/* Admin */
+.lock-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);padding:3px 8px;border-radius:999px}
+.lock-tag svg{width:12px;height:12px}
+.btn-stack{flex-direction:column;gap:6px}
+.pw-input{width:100%;margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:22px;text-align:center;letter-spacing:.4em;outline:none}
+.pw-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.pw-err{color:var(--red);font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* Dashboard extras */
+.stats.five{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.stats.five{grid-template-columns:repeat(2,1fr)}}
+.charts.two{grid-template-columns:1fr 1fr}
+@media(max-width:620px){.charts.two{grid-template-columns:1fr}}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.demo-grid{grid-template-columns:1fr}}
+.dbox{border:1px solid var(--line);border-radius:14px;padding:14px}
+.dbox h4{margin:0 0 10px;font-size:14px}
+.brow{display:grid;grid-template-columns:minmax(90px,38%) 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.brow .bt{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.brow .bf{height:100%;background:var(--primary);border-radius:99px}
+.brow .bn{text-align:right;color:var(--muted);font-weight:600}
+.seg.sm button{padding:7px 12px;font-size:13px}
+tr.game-row{cursor:pointer}
+tr.game-row:hover td{background:var(--soft)}
+tr.game-row td:first-child:before{content:'▸ ';color:var(--muted)}
+tr.game-row.open td:first-child:before{content:'▾ '}
+tr.detail td{background:var(--soft);white-space:normal}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.chip.ok{color:var(--green);border-color:#bbf7d0}.chip.no{color:var(--red);border-color:#fecaca}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ PAGE 1: INTRO ============ -->
+<section id="p-intro" class="page active">
+  <span class="eyebrow">SEU332 Behavioural Game (Group 8)</span>
+  <h1 class="title">Ultimatum <span>Game</span></h1>
+  <p class="caption">How Would You Split RM300? Exploring Fairness and Reciprocity in Action</p>
+  <div class="box">
+    <p>We are conducting an Ultimatum Game experiment to study how individuals make financial decisions, perceive fairness, and respond to social preferences when dividing a shared sum of money across different demographic backgrounds.</p>
+    <p>This game requires 2 players to play together to propose and respond to an allocation of RM300.</p>
+    <p>Participation is voluntary and anonymous. No personally identifying information is collected, and answers are used for academic purposes only.</p>
+  </div>
+  <div class="intro-actions">
+    <button class="btn btn-primary btn-lg" id="btnJoin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      Join Game
+    </button>
+    <button class="btn btn-ghost btn-lg btn-stack" data-dash>
+      <span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>
+      Overall Results Dashboard</span>
+      <span class="lock-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>For admin only</span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ PAGE 2: DEMOGRAPHICS ============ -->
+<section id="p-demo" class="page">
+  <div class="progress">
+    <div class="progress-bar"><div class="progress-fill" id="qFill"></div></div>
+    <div class="progress-text" id="qText"></div>
+  </div>
+  <div class="q-card"><div id="qBody"></div></div>
+  <div class="btn-row spread demo-nav">
+    <button class="btn btn-ghost" id="qBack">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back
+    </button>
+    <button class="btn btn-primary" id="qNext">Next
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ============ PAGE 3: WAITING ROOM ============ -->
+<section id="p-wait" class="page">
+  <div class="wait-card">
+    <span class="role-badge" id="roleBadge"></span>
+    <div class="room-code">Room code: <b id="roomCode"></b></div>
+    <div class="players">
+      <div class="avatar" id="av1">P1</div>
+      <div class="dots" id="avDots"><span></span><span></span><span></span></div>
+      <div class="avatar" id="av2">P2</div>
+    </div>
+    <h2 id="waitTitle"></h2>
+    <p class="muted" id="waitText"></p>
+    <div class="wait-actions">
+      <button class="btn btn-primary btn-lg hidden" id="btnStart">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>START GAME
+      </button>
+      <button class="btn btn-ghost" id="btnLeave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Leave the Game
+      </button>
+      <button class="btn btn-ghost hidden" id="btnWaitHome">Back To Start</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 4: HOW THE GAME WORKS ============ -->
+<section id="p-explain" class="page">
+  <span class="eyebrow">How the game works</span>
+  <h2 style="margin-top:14px">Split the money — but don't wait too long</h2>
+  <div class="rules mt">
+    <p>You and another player will split a sum of money together. The game has up to <b>10 rounds</b>. It starts with <b>RM300</b>, and the amount <b>drops by RM30 every round</b>, so waiting has a cost!</p>
+    <p>Roles stay the same for the whole game:</p>
+    <div class="roles">
+      <div class="role p1"><b style="color:var(--primary)">Player 1 · Proposer</b>In every round, Player 1 decides how much to keep and how much to offer to Player 2.</div>
+      <div class="role p2"><b style="color:#6d28d9">Player 2 · Responder</b>In every round, Player 2 decides to <b style="display:inline;color:var(--green)">Accept</b> or <b style="display:inline;color:var(--red)">Reject</b> the offer.</div>
+    </div>
+    <ul>
+      <li>If Player 2 accepts, the game ends and both players get the amounts in that deal.</li>
+      <li>If Player 2 rejects, the game moves to the next round with RM30 less to split.</li>
+    </ul>
+    <div class="timeline" id="timeline"></div>
+    <div class="warn">⚠️ Round 10 (RM30) is the final round. If the offer in Round 10 is rejected, BOTH players receive RM0.</div>
+    <div class="example"><b>Example:</b> In Round 1, Player 1 keeps RM200 and offers RM100. If Player 2 accepts, Player 1 gets RM200 and Player 2 gets RM100, and the game ends. If Player 2 rejects, the game moves to Round 2 with only RM270 to split.</div>
+  </div>
+  <div class="mt center">
+    <button class="btn btn-primary btn-lg" id="btnReady">I'm Ready</button>
+    <p class="muted small hidden" id="readyWait" style="margin-top:14px">Waiting for the other player to get ready…</p>
+  </div>
+</section>
+
+<!-- ============ PAGE 5: GAME ============ -->
+<section id="p-game" class="page">
+  <div class="tracker" id="tracker"></div>
+  <div class="pot-card">
+    <div class="muted small" style="font-weight:700">ROUND <span id="gRound"></span> OF 10 · TOTAL TO SPLIT</div>
+    <div class="pot" id="gPot"></div>
+    <div class="who" id="gWho"></div>
+  </div>
+  <div id="gStage"></div>
+</section>
+
+<!-- ============ PAGE 6: SUMMARY ============ -->
+<section id="p-summary" class="page">
+  <span class="eyebrow">Game summary</span>
+  <div id="sumResult" class="mt"></div>
+  <h3 class="sec-title">Round by round</h3>
+  <div class="tbl-wrap"><table id="sumTable"></table></div>
+  <div class="btn-row mt">
+    <button class="btn btn-primary" data-dash>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Overall Results Dashboard (For admin only)
+    </button>
+    <button class="btn btn-ghost" data-home>Back To Start</button>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="p-dash" class="page">
+  <div class="dash-head">
+    <div>
+      <span class="eyebrow">Overall results</span>
+      <h2 style="margin-top:12px">All games (combined)</h2>
+    </div>
+    <div class="seg" id="seg">
+      <button data-f="all" class="on">All</button>
+      <button data-f="accepted">Accepted</button>
+      <button data-f="rejected">Rejected</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-ghost" id="btnRefresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh
+    </button>
+    <a class="btn btn-ghost hidden" id="btnSheet" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Open Full Data (Google Sheet)
+    </a>
+    <button class="btn btn-primary" id="btnExcel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download Excel
+    </button>
+    <button class="btn btn-ghost" data-home>Back To Start</button>
+  </div>
+  <div id="dashBody"><div class="empty"><div class="spinner"></div>Loading results…</div></div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxneyxdBT07eDrZv9qKOhPR92FFoPyyRfdX1j5E-CAP4tXO9jzdn5pxoCV6X4FWfOO3/exec';
+const SHEET_URL = ''; // optional: paste your Google Sheet link here (the dashboard also gets it from the script automatically)
+const POTS = [300, 270, 240, 210, 180, 150, 120, 90, 60, 30];
+const LAST = POTS.length;
+const POLL_MS = 2000;
+
+/* ===================== UTILITIES ===================== */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const proposerOf = round => 1; // Player 1 always proposes
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  void el.offsetWidth;
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function dialog({ icon = 'i', kind = 'info', title, text, ok = 'OK', cancel = null, autoClose = 0 }) {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `<div class="dialog"><div class="ic ${kind}">${icon}</div><h3>${title}</h3><p>${text || ''}</p>
+      ${autoClose ? '' : `<div class="btn-row">${cancel ? `<button class="btn btn-ghost" data-v="0">${cancel}</button>` : ''}<button class="btn btn-primary" data-v="1">${ok}</button></div>`}</div>`;
+    document.body.appendChild(ov);
+    const close = v => { ov.remove(); resolve(v); };
+    ov.querySelectorAll('[data-v]').forEach(b => b.onclick = () => close(b.dataset.v === '1'));
+    if (autoClose) setTimeout(() => close(true), autoClose);
+  });
+}
+
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem('ug8') || 'null'); } catch (e) { return null; } },
+  set(v) { try { sessionStorage.setItem('ug8', JSON.stringify(v)); } catch (e) {} },
+  clear() { try { sessionStorage.removeItem('ug8'); } catch (e) {} }
+};
+
+/* ===================== BACKEND ===================== */
+const inAppsScript = !!(window.google && google.script && google.script.run);
+
+function rawCall(payload) {
+  if (inAppsScript) {
+    return new Promise((res, rej) =>
+      google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(payload));
+  }
+  if (payload.action === 'getState' || payload.action === 'getAllResults') {
+    const q = new URLSearchParams(payload).toString();
+    return fetch(API_URL + '?' + q).then(r => r.json());
+  }
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(r => r.json());
+}
+
+async function api(payload, { tries = 3, quiet = false } = {}) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await rawCall(payload);
+      if (r && r.ok === false) { if (!quiet) toast(r.error || 'Something went wrong.'); return r; }
+      return r;
+    } catch (e) {
+      if (i === tries - 1) {
+        if (!quiet) toast('Connection problem — please check your internet and try again.');
+        return null;
+      }
+      await sleep(700 * (i + 1));
+    }
+  }
+}
+
+/* ===================== SESSION STATE ===================== */
+const S = { roomId: null, role: null, state: null, timer: null, lastHist: 0, viewKey: '', busy: false, finishing: false };
+
+function startPolling(fn) {
+  stopPolling();
+  let running = false;
+  const tick = async () => { if (running) return; running = true; try { await fn(); } finally { running = false; } };
+  S.timer = setInterval(tick, POLL_MS);
+  tick();
+}
+function stopPolling() { if (S.timer) clearInterval(S.timer); S.timer = null; }
+
+function goHome() {
+  stopPolling();
+  store.clear();
+  try { sessionStorage.removeItem('ug8admin'); } catch (e) {}
+  Object.assign(S, { roomId: null, role: null, state: null, lastHist: 0, viewKey: '', busy: false, finishing: false });
+  show('p-intro');
+}
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = goHome);
+document.querySelectorAll('[data-dash]').forEach(b => b.onclick = askAdmin);
+$('#timeline').innerHTML = POTS.map((p, i) => `<div class="tl ${i === LAST - 1 ? 'final' : ''}"><div class="r">${i === LAST - 1 ? 'FINAL' : 'R' + (i + 1)}</div><div class="amt">RM${p}</div></div>`).join('');
+
+/* ===================== EASING SLIDER ===================== */
+function createSlider(host, o) {
+  const range = o.max - o.min;
+  const step = o.step || 1;
+  host.innerHTML = `<div class="sl ${o.untouched ? 'untouched' : ''}">
+    <div class="sl-hit"><div class="sl-bar"><div class="sl-fill"></div>
+      <div class="sl-handle" tabindex="0" role="slider" aria-valuemin="${o.min}" aria-valuemax="${o.max}">
+        ${o.hideNumber ? '' : '<div class="sl-bubble"></div>'}
+      </div></div></div>
+    ${o.ticks ? `<div class="sl-ticks">${Array.from({ length: range / step + 1 }, (_, i) => {
+      const v = o.min + i * step; return `<span style="left:${(i * step / range) * 100}%">${v}</span>`; }).join('')}</div>` : ''}
+    <div class="sl-labels"><span>${esc(o.left || '')}</span><span>${esc(o.right || '')}</span></div></div>`;
+  const root = host.querySelector('.sl'), hit = host.querySelector('.sl-hit'), bar = host.querySelector('.sl-bar'),
+        fill = host.querySelector('.sl-fill'), handle = host.querySelector('.sl-handle'), bubble = host.querySelector('.sl-bubble');
+  const frac = v => (v - o.min) / range;
+  let value = o.value, target = frac(value), cur = target, raf = null, dragging = false;
+
+  const fmt = v => o.format ? o.format(v) : v;
+  function draw() {
+    handle.style.left = (cur * 100) + '%';
+    fill.style.width = (cur * 100) + '%';
+  }
+  function loop() {
+    cur += (target - cur) * 0.2;                  // easing toward target
+    if (Math.abs(target - cur) < 0.0008) cur = target;
+    draw();
+    raf = cur !== target ? requestAnimationFrame(loop) : null;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  function setValue(v, fromUser) {
+    v = Math.min(o.max, Math.max(o.min, Math.round((v - o.min) / step) * step + o.min));
+    value = v;
+    if (bubble) bubble.textContent = fmt(v);
+    handle.setAttribute('aria-valuenow', v);
+    if (fromUser) {
+      root.classList.remove('untouched');
+      o.onInput && o.onInput(v);
+    }
+  }
+  function fromPointer(e) {
+    const r = bar.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    setValue(o.min + f * range, true);
+    target = dragging ? f : frac(value);           // follow finger while dragging, snap when tapping
+    kick();
+  }
+  hit.addEventListener('pointerdown', e => {
+    dragging = true; hit.classList.add('dragging');
+    hit.setPointerCapture(e.pointerId); fromPointer(e);
+  });
+  hit.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  const end = () => { if (!dragging) return; dragging = false; hit.classList.remove('dragging'); target = frac(value); kick(); };
+  hit.addEventListener('pointerup', end);
+  hit.addEventListener('pointercancel', end);
+  handle.addEventListener('keydown', e => {
+    const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step }[e.key];
+    if (d === undefined) return;
+    e.preventDefault(); setValue(value + d, true); target = frac(value); kick();
+  });
+  setValue(value, false); draw();
+  return { get value() { return value; } };
+}
+
+/* ===================== DEMOGRAPHICS ===================== */
+const QUESTIONS = [
+  { key: 'age', title: 'What is your age?', type: 'choice', options: ['20 and below', '21–40', '41–60', '61–80'] },
+  { key: 'gender', title: 'What is your gender?', type: 'choice', options: ['Male', 'Female'] },
+  { key: 'occupation', title: 'What is your occupation?', type: 'choice', options: ['Student', 'Private Employee', 'Government Employee', 'Self-employed', 'Unemployed'] },
+  { key: 'education', title: 'What is your highest education level?', type: 'choice', options: ['Primary School', 'Secondary School', 'Diploma', 'Degree', 'Master', 'PhD'] },
+  { key: 'income', title: 'What is your monthly income?', type: 'choice', options: ['Below RM1,500', 'RM1,500–RM3,000', 'RM3,001–RM4,500', 'RM4,501–RM6,000', 'Above RM6,000'] },
+  { key: 'marital', title: 'What is your marital status?', type: 'choice', options: ['Single', 'Married', 'Divorced'] },
+  { key: 'q7', title: 'Should incomes be more equal, or should individual effort decide income?', type: 'slider', min: 1, max: 10, left: 'Incomes should be more equal', right: 'Individual effort should decide income' },
+  { key: 'q8', title: 'Everyone should receive an equal share of resources.', hint: 'How much do you agree?', type: 'slider', min: 1, max: 5, left: 'Strongly Disagree', right: 'Strongly Agree' },
+  { key: 'q9', title: 'People who work harder should be rewarded more.', hint: 'How much do you agree?', type: 'slider', min: 1, max: 5, left: 'Strongly Disagree', right: 'Strongly Agree' },
+  { key: 'q10', title: 'In general, can most people be trusted, or do you need to be very careful?', type: 'slider', min: 0, max: 100, hideNumber: true, left: 'Need to be very careful', right: 'Most people can be trusted' },
+  { key: 'q11', title: 'How much do you trust people you meet for the first time?', type: 'slider', min: 1, max: 5, left: 'Not at all', right: 'Completely' }
+];
+let qi = 0;
+const answers = {};
+
+function renderQ() {
+  const q = QUESTIONS[qi];
+  $('#qText').textContent = `Question ${qi + 1} of ${QUESTIONS.length}`;
+  $('#qFill').style.width = ((qi + 1) / QUESTIONS.length * 100) + '%';
+  const body = $('#qBody');
+  body.classList.remove('q-in'); void body.offsetWidth; body.classList.add('q-in');
+  let html = `<div class="q-num">QUESTION ${qi + 1}</div><h2 class="q-title">${esc(q.title)}</h2>${q.hint ? `<p class="q-hint">${q.hint}</p>` : ''}`;
+
+  if (q.type === 'choice') {
+    html += '<div class="opts">' + q.options.map(o =>
+      `<button type="button" class="opt ${answers[q.key] === o ? 'selected' : ''}" data-v="${esc(o)}"><span class="tick">${TICK}</span><span>${esc(o)}</span></button>`
+    ).join('') + '</div>';
+    body.innerHTML = html;
+    body.querySelectorAll('.opt').forEach(b => {
+      b.addEventListener('pointerdown', () => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
+      b.addEventListener('animationend', () => b.classList.remove('pop'));
+      b.addEventListener('click', () => {
+        answers[q.key] = b.dataset.v;
+        body.querySelectorAll('.opt').forEach(x => x.classList.toggle('selected', x === b));
+        updateNav();
+      });
+    });
+  } else {
+    const has = answers[q.key] !== undefined;
+    html += `<div id="qSlider"></div><p class="sl-help">${has ? '' : 'Drag the handle or tap anywhere on the line to answer.'}</p>`;
+    body.innerHTML = html;
+    createSlider($('#qSlider'), {
+      min: q.min, max: q.max, step: 1,
+      value: has ? answers[q.key] : Math.round((q.min + q.max) / 2),
+      hideNumber: q.hideNumber, ticks: !q.hideNumber, untouched: !has,
+      left: q.left, right: q.right,
+      onInput: v => { answers[q.key] = v; body.querySelector('.sl-help').textContent = ''; updateNav(); }
+    });
+  }
+  updateNav();
+}
+
+function updateNav() {
+  const q = QUESTIONS[qi], last = qi === QUESTIONS.length - 1;
+  $('#qNext').disabled = answers[q.key] === undefined;
+  $('#qNext').firstChild.textContent = last ? 'Submit ' : 'Next ';
+}
+
+$('#btnJoin').onclick = () => { qi = 0; renderQ(); show('p-demo'); };
+$('#qBack').onclick = () => { if (qi === 0) { show('p-intro'); return; } qi--; renderQ(); };
+$('#qNext').onclick = async () => {
+  if (qi < QUESTIONS.length - 1) { qi++; renderQ(); return; }
+  const btn = $('#qNext');
+  btn.disabled = true; btn.firstChild.textContent = 'Finding a partner… ';
+  const r = await api({ action: 'join', demographics: { ...answers } });
+  btn.firstChild.textContent = 'Submit ';
+  if (!r || !r.ok) { btn.disabled = false; return; }
+  S.roomId = r.roomId; S.role = r.role; S.state = r.state;
+  store.set({ roomId: S.roomId, role: S.role });
+  goWait();
+};
+
+/* ===================== WAITING ROOM ===================== */
+function goWait() {
+  show('p-wait');
+  $('#roleBadge').textContent = `You are Player ${S.role}`;
+  $('#roomCode').textContent = S.roomId;
+  renderWait();
+  startPolling(async () => {
+    const r = await api({ action: 'getState', roomId: S.roomId, role: S.role }, { quiet: true, tries: 1 });
+    if (r && r.ok) { S.state = r.state; renderWait(); }
+  });
+}
+
+function renderWait() {
+  const st = S.state;
+  const av1 = $('#av1'), av2 = $('#av2'), dots = $('#avDots');
+  if (st.status === 'cancelled' || st.status === 'expired') {
+    stopPolling();
+    $('#waitTitle').textContent = 'This game was closed';
+    $('#waitText').textContent = 'The other player left the game. Please go back and join again.';
+    $('#btnStart').classList.add('hidden'); $('#btnLeave').classList.add('hidden'); $('#btnWaitHome').classList.remove('hidden');
+    return;
+  }
+  const matched = st.status !== 'waiting';
+  av1.className = 'avatar'; av2.className = 'avatar ' + (matched ? 'joined' : 'empty');
+  av2.textContent = matched ? 'P2' : '?';
+  dots.classList.toggle('done', matched);
+  if (!matched) {
+    $('#waitTitle').textContent = 'Waiting for Player 2…';
+    $('#waitText').textContent = 'Waiting for Player 2 to join and complete the demographics. Please keep this page open.';
+    $('#btnStart').classList.add('hidden');
+    $('#btnLeave').classList.remove('hidden');
+  } else {
+    stopPolling();
+    $('#waitTitle').textContent = S.role === 1 ? 'Player 2 is ready!' : 'Matched with Player 1!';
+    $('#waitText').textContent = 'Both players are here. Press START GAME to continue.';
+    $('#btnStart').classList.remove('hidden');
+    $('#btnLeave').classList.add('hidden');
+  }
+  $('#btnWaitHome').classList.add('hidden');
+}
+
+$('#btnLeave').onclick = async () => {
+  const ok = await dialog({ icon: '!', kind: 'no', title: 'Leave the game?', text: 'You will leave this room and return to the start page.', ok: 'Leave', cancel: 'Stay' });
+  if (!ok) return;
+  stopPolling();
+  await api({ action: 'leave', roomId: S.roomId, role: S.role }, { quiet: true });
+  goHome();
+};
+$('#btnWaitHome').onclick = goHome;
+$('#btnStart').onclick = goExplain;
+
+/* ===================== EXPLANATION ===================== */
+function goExplain() {
+  show('p-explain');
+  const already = S.state && S.state[`p${S.role}Ready`];
+  $('#btnReady').disabled = !!already;
+  $('#readyWait').classList.toggle('hidden', !already);
+  if (already) pollReady();
+}
+
+$('#btnReady').onclick = async () => {
+  $('#btnReady').disabled = true;
+  const r = await api({ action: 'ready', roomId: S.roomId, role: S.role });
+  if (!r || !r.ok) { $('#btnReady').disabled = false; return; }
+  S.state = r.state;
+  $('#readyWait').classList.remove('hidden');
+  if (S.state.status === 'playing') goGame(); else pollReady();
+};
+
+function pollReady() {
+  startPolling(async () => {
+    const r = await api({ action: 'getState', roomId: S.roomId, role: S.role }, { quiet: true, tries: 1 });
+    if (!r || !r.ok) return;
+    S.state = r.state;
+    if (S.state.status === 'playing') goGame();
+    else if (S.state.status === 'cancelled') { stopPolling(); otherLeft(); }
+  });
+}
+
+async function otherLeft() {
+  await dialog({ icon: '!', kind: 'no', title: 'The other player left', text: 'This game has been closed. Please start again.', ok: 'Back To Start' });
+  goHome();
+}
+
+/* ===================== GAME ===================== */
+function goGame() {
+  stopPolling();
+  show('p-game');
+  S.lastHist = S.state.history.length;
+  S.viewKey = ''; S.finishing = false;
+  if (S.state.status === 'finished') { goSummary(); return; }
+  renderGame(S.state);
+  startPolling(async () => {
+    if (S.busy) return;
+    const r = await api({ action: 'getState', roomId: S.roomId, role: S.role }, { quiet: true, tries: 1 });
+    if (r && r.ok && !S.busy) handleGameState(r.state);
+  });
+}
+
+async function handleGameState(st) {
+  if (S.finishing) return;
+  S.state = st;
+  if (st.status === 'cancelled') { stopPolling(); otherLeft(); return; }
+
+  if (st.history.length > S.lastHist) {
+    const h = st.history[st.history.length - 1];
+    S.lastHist = st.history.length;
+    if (h.decision === 'reject' && st.status !== 'finished') {
+      renderGame(st);
+      dialog({ icon: '✘', kind: 'no', title: 'Offer rejected', text: `Moving to Round ${st.round} with RM${POTS[st.round - 1]}.`, autoClose: 2600 });
+      return;
+    }
+  }
+  if (st.status === 'finished') {
+    S.finishing = true;
+    stopPolling();
+    renderTracker(st);
+    if (st.outcome === 'Accepted')
+      await dialog({ icon: '✔', kind: 'ok', title: 'Offer accepted!', text: 'The game has ended. Preparing your summary…', autoClose: 2600 });
+    else
+      await dialog({ icon: '✘', kind: 'no', title: 'Final offer rejected', text: 'Both players receive RM0.', autoClose: 2800 });
+    goSummary();
+    return;
+  }
+  renderGame(st);
+}
+
+function renderTracker(st) {
+  $('#tracker').innerHTML = POTS.map((p, i) => {
+    const r = i + 1, h = st.history.find(x => x.round === r);
+    let cls = '';
+    if (h) cls = h.decision === 'accept' ? 'acc' : 'rej';
+    else if (st.round === r && st.status === 'playing') cls = 'current';
+    const mark = h ? (h.decision === 'accept' ? ' ✔' : ' ✘') : '';
+    return `<div class="trk ${cls}">R${r}${mark}<b>RM${p}</b></div>`;
+  }).join('');
+}
+
+function renderGame(st) {
+  const pot = POTS[st.round - 1], proposer = proposerOf(st.round), me = S.role, iPropose = proposer === me;
+  renderTracker(st);
+  $('#gRound').textContent = st.round;
+  $('#gPot').textContent = 'RM' + pot;
+  $('#gWho').textContent = iPropose ? `You (Player ${me}) are the Proposer` : `You (Player ${me}) are the Responder`;
+
+  const key = st.round + '|' + (st.offer ? 'offer' : 'none');
+  if (key === S.viewKey) return;
+  S.viewKey = key;
+
+  if (iPropose && !st.offer) renderPropose(st, pot);
+  else if (iPropose) renderWaitBox('Offer sent!', `You keep <b>RM${st.offer.keep}</b> and offered <b>RM${st.offer.offer}</b>.<br>Waiting for the other player to respond…`);
+  else if (!st.offer) renderWaitBox('Waiting for the other player to make an offer…', `Player ${proposer} is deciding how to split RM${pot}.`);
+  else renderFlip(st, pot);
+}
+
+function renderWaitBox(title, text) {
+  $('#gStage').innerHTML = `<div class="card waiting-box"><div class="spinner"></div><h2 style="font-size:20px">${title}</h2><p class="muted" style="margin:6px 0 0;line-height:1.6">${text}</p></div>`;
+}
+
+function renderPropose(st, pot) {
+  const round = st.round;
+  $('#gStage').innerHTML = `<div class="card">
+    <h2 style="font-size:20px">How much do you want to <span style="color:var(--primary)">KEEP</span>?</h2>
+    <p class="muted" style="margin:0">Drag the line to choose. The rest will be offered to the other player.</p>
+    <div id="keepSlider"></div>
+    <div class="split">
+      <div class="split-box keep"><span>You keep</span><b id="kv"></b></div>
+      <div class="split-box offer"><span>You offer</span><b id="ov"></b></div>
+    </div>
+    ${round === LAST ? '<div class="warn" style="margin-bottom:16px">⚠️ Final round: if this offer is rejected, both players receive RM0.</div>' : ''}
+    <button class="btn btn-primary btn-lg full" id="btnSend">Send Offer</button></div>`;
+  let keep = Math.round(pot / 2);
+  const upd = v => { keep = v; $('#kv').textContent = 'RM' + v; $('#ov').textContent = 'RM' + (pot - v); };
+  createSlider($('#keepSlider'), { min: 0, max: pot, step: 1, value: keep, format: v => 'RM' + v, left: 'RM0', right: 'RM' + pot, onInput: upd });
+  upd(keep);
+  $('#btnSend').onclick = async () => {
+    const ok = await dialog({ icon: 'RM', kind: 'info', title: 'Send this offer?', text: `You keep <b>RM${keep}</b> and offer <b>RM${pot - keep}</b> to the other player.`, ok: 'Send Offer', cancel: 'Change' });
+    if (!ok) return;
+    const btn = $('#btnSend'); btn.disabled = true; btn.textContent = 'Sending…';
+    S.busy = true;
+    const r = await api({ action: 'submitOffer', roomId: S.roomId, role: S.role, round, keep });
+    S.busy = false;
+    if (r && r.ok) handleGameState(r.state);
+    else { btn.disabled = false; btn.textContent = 'Send Offer'; }
+  };
+}
+
+function renderFlip(st, pot) {
+  const round = st.round, o = st.offer;
+  $('#gStage').innerHTML = `<div class="card center">
+    <h2 style="font-size:20px">You have received an offer</h2>
+    <p class="muted" style="margin:0">Tap the card to reveal it.</p>
+    <div class="flip" id="flip"><div class="flip-inner">
+      <div class="face front"><div class="qm">?</div><div class="t">Mystery Offer</div><small>Tap to reveal</small></div>
+      <div class="face back">
+        <small class="muted">The other player keeps</small><div class="big">RM${o.keep}</div>
+        <small class="muted">and offers you</small><div class="big offer">RM${o.offer}</div>
+      </div>
+    </div></div>
+    <div id="respArea" class="hidden">
+      ${round === LAST ? '<div class="warn" style="margin-top:16px">⚠️ Final round: if this offer is rejected, both players receive RM0.</div>' : ''}
+      <div class="resp-btns">
+        <button class="btn btn-green btn-lg" id="btnAcc">✔ ACCEPT</button>
+        <button class="btn btn-red btn-lg" id="btnRej">✘ REJECT</button>
+      </div>
+    </div></div>`;
+  const flip = $('#flip');
+  flip.onclick = () => {
+    if (flip.classList.contains('flipped')) return;
+    flip.classList.add('flipped');
+    setTimeout(() => { const a = $('#respArea'); a.classList.remove('hidden'); a.classList.add('fade-in'); }, 750);
+  };
+  const respond = async decision => {
+    $('#btnAcc').disabled = $('#btnRej').disabled = true;
+    S.busy = true;
+    const r = await api({ action: 'respond', roomId: S.roomId, role: S.role, round, decision });
+    S.busy = false;
+    if (r && r.ok) handleGameState(r.state);
+    else $('#btnAcc').disabled = $('#btnRej').disabled = false;
+  };
+  $('#btnAcc').onclick = () => respond('accept');
+  $('#btnRej').onclick = () => respond('reject');
+}
+
+/* ===================== SUMMARY ===================== */
+function goSummary() {
+  stopPolling();
+  show('p-summary');
+  const st = S.state, me = S.role, acc = st.outcome === 'Accepted';
+  const myEarn = me === 1 ? st.p1Payout : st.p2Payout;
+  $('#sumResult').innerHTML = `<div class="result-card ${acc ? 'ok' : 'no'}">
+    <div class="label">Final result · ${acc ? 'Accepted' : 'Rejected'}</div>
+    <h2>${acc ? `Accepted in Round ${st.acceptedRound}` : 'All 10 offers rejected — both players receive RM0'}</h2>
+    <div class="payouts">
+      <div class="payout ${me === 1 ? 'me' : ''}"><span>Player 1${me === 1 ? ' (You)' : ''}</span><b>RM${st.p1Payout}</b></div>
+      <div class="payout ${me === 2 ? 'me' : ''}"><span>Player 2${me === 2 ? ' (You)' : ''}</span><b>RM${st.p2Payout}</b></div>
+    </div>
+    <div class="you-earned">You earned <b>RM${myEarn}</b></div></div>`;
+  $('#sumTable').innerHTML = `<tr><th>Round</th><th>Pot</th><th>Proposer</th><th>Proposer keeps</th><th>Offer</th><th>Decision</th></tr>` +
+    st.history.map(h => `<tr><td><b>R${h.round}</b></td><td>RM${h.pot}</td><td>Player ${h.proposer}${h.proposer === me ? ' (You)' : ''}</td>
+      <td>RM${h.keep}</td><td>RM${h.offer}</td>
+      <td>${h.decision === 'accept' ? '<span class="pill ok">✔ Accept</span>' : '<span class="pill no">✘ Reject</span>'}</td></tr>`).join('');
+}
+
+/* ===================== ADMIN LOGIN ===================== */
+const adminPw = {
+  get() { try { return sessionStorage.getItem('ug8admin'); } catch (e) { return null; } },
+  set(v) { try { sessionStorage.setItem('ug8admin', v); } catch (e) {} }
+};
+
+function askAdmin() {
+  const saved = adminPw.get();
+  if (saved) { openDashboard(); return; }
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `<div class="dialog"><div class="ic info"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h3>Admin Access</h3><p>The overall results are for admin only. Please enter the password.</p>
+    <input class="pw-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <div class="pw-err"></div>
+    <div class="btn-row"><button class="btn btn-ghost" data-a="cancel">Cancel</button><button class="btn btn-primary" data-a="enter">Enter</button></div></div>`;
+  document.body.appendChild(ov);
+  const box = ov.querySelector('.dialog'), input = ov.querySelector('input'), err = ov.querySelector('.pw-err'), enter = ov.querySelector('[data-a=enter]');
+  setTimeout(() => input.focus(), 50);
+  const fail = msg => {
+    err.textContent = msg;
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    input.value = ''; input.focus();
+  };
+  const submit = async () => {
+    const pw = input.value.trim();
+    if (!pw) return fail('Please enter the password.');
+    enter.disabled = true; enter.textContent = 'Checking…'; err.textContent = '';
+    const r = await api({ action: 'getAllResults', password: pw }, { quiet: true });
+    enter.disabled = false; enter.textContent = 'Enter';
+    if (!r) return fail('Connection problem, please try again.');
+    if (!r.ok) return fail('Wrong password, please try again.');
+    adminPw.set(pw);
+    ov.remove();
+    openDashboard(r);
+  };
+  ov.querySelector('[data-a=cancel]').onclick = () => ov.remove();
+  enter.onclick = submit;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+}
+
+/* ===================== DASHBOARD ===================== */
+const DASH = { rows: [], demo: [], filter: 'all', demoWho: 'all', charts: [], open: {} };
+const DEMO_FIELDS = [
+  ['age', 'Age', ['20 and below', '21–40', '41–60', '61–80']],
+  ['gender', 'Gender', ['Male', 'Female']],
+  ['occupation', 'Occupation', ['Student', 'Private Employee', 'Government Employee', 'Self-employed', 'Unemployed']],
+  ['education', 'Education Level', ['Primary School', 'Secondary School', 'Diploma', 'Degree', 'Master', 'PhD']],
+  ['income', 'Monthly Income', ['Below RM1,500', 'RM1,500–RM3,000', 'RM3,001–RM4,500', 'RM4,501–RM6,000', 'Above RM6,000']],
+  ['marital', 'Marital Status', ['Single', 'Married', 'Divorced']]
+];
+const SCALE_FIELDS = [
+  ['q7', 'Q7 Income equality → effort', '1–10'],
+  ['q8', 'Q8 Equal share of resources', '1–5'],
+  ['q9', 'Q9 Reward hard work', '1–5'],
+  ['q10', 'Q10 General trust', '0–100'],
+  ['q11', 'Q11 Trust strangers', '1–5']
+];
+
+async function openDashboard(preloaded) {
+  stopPolling();
+  show('p-dash');
+  if (preloaded && preloaded.ok) applyData(preloaded); else await loadDashboard();
+}
+
+async function loadDashboard() {
+  $('#dashBody').innerHTML = '<div class="empty"><div class="spinner"></div>Loading results…</div>';
+  const r = await api({ action: 'getAllResults', password: adminPw.get() || '' }, { quiet: true });
+  if (r && r.ok === false) { try { sessionStorage.removeItem('ug8admin'); } catch (e) {} show('p-intro'); askAdmin(); return; }
+  if (!r) { $('#dashBody').innerHTML = '<div class="empty">Could not load results. Please press Refresh.</div>'; return; }
+  applyData(r);
+}
+
+function applyData(r) {
+  DASH.rows = r.results || [];
+  DASH.demo = r.demographics || [];
+  const url = SHEET_URL || r.sheetUrl;
+  const a = $('#btnSheet');
+  if (url) { a.href = url; a.classList.remove('hidden'); } else a.classList.add('hidden');
+  renderDashboard();
+}
+
+$('#btnRefresh').onclick = loadDashboard;
+$('#btnExcel').onclick = downloadExcel;
+$('#seg').querySelectorAll('button').forEach(b => b.onclick = () => {
+  DASH.filter = b.dataset.f;
+  $('#seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  renderDashboard();
+});
+
+const mean = xs => { xs = xs.filter(x => x !== null && x !== undefined && !isNaN(x)); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+const money = v => v === null ? '—' : 'RM' + (Math.round(v * 10) / 10);
+const pct = v => v === null ? '—' : Math.round(v * 100) + '%';
+const one = v => v === null ? '—' : (Math.round(v * 10) / 10);
+const fmtDate = t => new Date(t).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
+const playedRounds = r => r.rounds.filter(x => x && x.decision).length;
+const demoOf = (roomId, player) => DASH.demo.filter(d => d.roomId === roomId && d.player === player).pop() || null;
+
+function filteredRows() {
+  return DASH.rows.filter(r => DASH.filter === 'all' || (DASH.filter === 'accepted' ? r.outcome === 'Accepted' : r.outcome === 'Rejected'));
+}
+
+function renderDashboard() {
+  DASH.charts.forEach(c => c.destroy()); DASH.charts = [];
+  const rows = filteredRows();
+  const n = rows.length;
+  if (!n) { $('#dashBody').innerHTML = '<div class="empty">No games found for this filter yet.</div>'; return; }
+
+  const accRows = rows.filter(r => r.outcome === 'Accepted');
+  const reached = i => rows.filter(r => r.rounds[i] && r.rounds[i].decision);
+  const avgOffer = POTS.map((p, i) => mean(reached(i).map(r => r.rounds[i].offer)));
+  const accRate = POTS.map((p, i) => { const x = reached(i); return x.length ? x.filter(r => r.rounds[i].decision === 'accept').length / x.length : null; });
+  const ended = POTS.map((p, i) => rows.filter(r => r.acceptedRound === i + 1).length).concat(rows.filter(r => r.outcome === 'Rejected').length);
+
+  const P = (x, k) => x ? esc(x[k]) : '—';
+  const gameRows = rows.map(r => {
+    const d1 = demoOf(r.roomId, 1), d2 = demoOf(r.roomId, 2);
+    const accR = r.acceptedRound ? r.rounds[r.acceptedRound - 1] : null;
+    const open = DASH.open[r.roomId];
+    const chips = r.rounds.map((x, i) => x && x.decision ? `<span class="chip ${x.decision === 'accept' ? 'ok' : 'no'}">R${i + 1}: keep RM${x.keep} · offer RM${x.offer} ${x.decision === 'accept' ? '✔' : '✘'}</span>` : '').join('');
+    return `<tr class="game-row ${open ? 'open' : ''}" data-room="${esc(r.roomId)}"><td><b>${esc(r.roomId)}</b></td><td>${fmtDate(r.timestamp)}</td><td>${playedRounds(r)}</td>
+      <td>${accR ? 'RM' + accR.offer : '—'}</td>
+      <td>${r.outcome === 'Accepted' ? `<span class="pill ok">✔ Accepted (R${r.acceptedRound})</span>` : '<span class="pill no">✘ Rejected</span>'}</td>
+      <td>RM${r.p1}</td><td>RM${r.p2}</td><td>${P(d1, 'age')} · ${P(d1, 'gender')}</td><td>${P(d2, 'age')} · ${P(d2, 'gender')}</td></tr>
+      ${open ? `<tr class="detail"><td colspan="9"><div class="chips">${chips}</div></td></tr>` : ''}`;
+  }).join('');
+
+  $('#dashBody').innerHTML = `
+    <div class="stats five">
+      <div class="stat"><span>Total games</span><b>${n}</b></div>
+      <div class="stat"><span>Accepted</span><b style="color:var(--green)">${pct(accRows.length / n)}</b></div>
+      <div class="stat"><span>Avg accepted round</span><b>${one(mean(accRows.map(r => r.acceptedRound)))}</b></div>
+      <div class="stat"><span>Avg payout · P1</span><b>${money(mean(rows.map(r => r.p1)))}</b></div>
+      <div class="stat"><span>Avg payout · P2</span><b>${money(mean(rows.map(r => r.p2)))}</b></div>
+    </div>
+    <h3 class="sec-title">By round</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Round</th><th>Pot</th><th>Games reaching round</th><th>Avg offer</th><th>Avg offer (% of pot)</th><th>Acceptance rate</th></tr>
+      ${POTS.map((p, i) => `<tr><td><b>R${i + 1}</b></td><td>RM${p}</td><td>${reached(i).length}</td><td>${money(avgOffer[i])}</td><td>${pct(avgOffer[i] === null ? null : avgOffer[i] / p)}</td><td>${pct(accRate[i])}</td></tr>`).join('')}
+    </table></div>
+    ${window.Chart ? `<div class="charts two">
+      <div class="chart-box"><h4>Average offer by round</h4><div class="cv"><canvas id="chOffer"></canvas></div></div>
+      <div class="chart-box"><h4>Round in which games ended</h4><div class="cv"><canvas id="chOut"></canvas></div></div>
+    </div>` : ''}
+
+    <div class="dash-head" style="margin:30px 0 12px">
+      <h3 class="sec-title" style="margin:0">Demographics</h3>
+      <div class="seg sm" id="segWho">
+        <button data-w="all" class="${DASH.demoWho === 'all' ? 'on' : ''}">All players</button>
+        <button data-w="1" class="${DASH.demoWho === '1' ? 'on' : ''}">Player 1 (Proposers)</button>
+        <button data-w="2" class="${DASH.demoWho === '2' ? 'on' : ''}">Player 2 (Responders)</button>
+      </div>
+    </div>
+    <div id="demoBody"></div>
+
+    <h3 class="sec-title">All games (${n}) <span class="muted small" style="font-weight:500">· tap a row to see every round</span></h3>
+    <div class="tbl-wrap"><table id="gamesTbl">
+      <tr><th>Game ID</th><th>Date / Time</th><th>Rounds played</th><th>Accepted offer</th><th>Outcome</th><th>P1 payout</th><th>P2 payout</th><th>P1 age · gender</th><th>P2 age · gender</th></tr>
+      ${gameRows}
+    </table></div>`;
+
+  $('#gamesTbl').querySelectorAll('.game-row').forEach(tr => tr.onclick = () => {
+    DASH.open[tr.dataset.room] = !DASH.open[tr.dataset.room];
+    renderDashboard();
+  });
+  $('#segWho').querySelectorAll('button').forEach(b => b.onclick = () => {
+    DASH.demoWho = b.dataset.w;
+    $('#segWho').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    renderDemo(rows);
+  });
+  renderDemo(rows);
+
+  if (window.Chart) {
+    Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+    Chart.defaults.color = '#64748b';
+    const labels = POTS.map((p, i) => 'R' + (i + 1));
+    DASH.charts.push(new Chart($('#chOffer'), {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Average offer (RM)', data: avgOffer.map(v => v === null ? null : Math.round(v * 10) / 10), backgroundColor: '#1d4ed8', borderRadius: 6, maxBarThickness: 34 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: c => `${c[0].label} (pot RM${POTS[c[0].dataIndex]})`, label: c => 'Avg offer: RM' + c.raw } } },
+        scales: { y: { beginAtZero: true, ticks: { callback: v => 'RM' + v }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+    }));
+    DASH.charts.push(new Chart($('#chOut'), {
+      type: 'bar',
+      data: { labels: labels.concat('All rejected'), datasets: [{ label: 'Games', data: ended, backgroundColor: labels.map(() => '#16a34a').concat('#dc2626'), borderRadius: 6, maxBarThickness: 34 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+    }));
+  }
+}
+
+function renderDemo(rows) {
+  const rooms = new Set(rows.map(r => r.roomId));
+  const people = DASH.demo.filter(d => rooms.has(d.roomId) && (DASH.demoWho === 'all' || String(d.player) === DASH.demoWho));
+  const n = people.length;
+  if (!n) { $('#demoBody').innerHTML = '<div class="empty">No demographic data for these games.</div>'; return; }
+  const boxes = DEMO_FIELDS.map(([k, title, opts]) => {
+    const extra = [...new Set(people.map(p => p[k]))].filter(v => v && !opts.includes(v));
+    const bars = opts.concat(extra).map(o => {
+      const c = people.filter(p => p[k] === o).length;
+      return `<div class="brow"><span>${esc(o)}</span><div class="bt"><div class="bf" style="width:${c / n * 100}%"></div></div><span class="bn">${c} · ${Math.round(c / n * 100)}%</span></div>`;
+    }).join('');
+    return `<div class="dbox"><h4>${title}</h4>${bars}</div>`;
+  }).join('');
+  $('#demoBody').innerHTML = `
+    <p class="muted small" style="margin:0 0 10px">${n} player${n > 1 ? 's' : ''} from the games shown above</p>
+    <div class="stats five" style="margin-bottom:12px">
+      ${SCALE_FIELDS.map(([k, t, sc]) => `<div class="stat"><span>${t} <span style="font-weight:500">(${sc})</span></span><b>${one(mean(people.map(p => p[k])))}</b></div>`).join('')}
+    </div>
+    <div class="demo-grid">${boxes}</div>`;
+}
+
+/* ===================== DOWNLOAD EXCEL ===================== */
+function downloadExcel() {
+  if (!window.XLSX) { toast('Excel tool is still loading, please try again in a moment.'); return; }
+  if (!DASH.rows.length && !DASH.demo.length) { toast('No data to download yet.'); return; }
+  const roundHeaders = POTS.flatMap((p, i) => [`R${i + 1} Keep`, `R${i + 1} Offer`, `R${i + 1} Decision`]);
+  const gameCells = r => [fmtDate(r.timestamp), r.roomId]
+    .concat(r.rounds.flatMap(x => x && x.decision ? [x.keep, x.offer, x.decision === 'accept' ? 'Accept' : 'Reject'] : ['', '', '']))
+    .concat([r.outcome, r.acceptedRound || '', r.p1, r.p2]);
+  const gameHead = ['Timestamp', 'Room ID'].concat(roundHeaders, ['Final Outcome', 'Accepted Round', 'P1 Payout', 'P2 Payout']);
+  const demoKeys = ['age', 'gender', 'occupation', 'education', 'income', 'marital', 'q7', 'q8', 'q9', 'q10', 'q11'];
+  const demoNames = ['Age', 'Gender', 'Occupation', 'Education', 'Monthly Income', 'Marital Status',
+    'Q7 Income Equality (1-10)', 'Q8 Equal Share (1-5)', 'Q9 Reward Hard Work (1-5)', 'Q10 General Trust (0-100)', 'Q11 Trust Strangers (1-5)'];
+  const dCells = d => demoKeys.map(k => d ? (d[k] === null ? '' : d[k]) : '');
+
+  const games = [gameHead].concat(DASH.rows.map(gameCells));
+  const demo = [['Timestamp', 'Room ID', 'Player'].concat(demoNames)].concat(DASH.demo.map(d => [fmtDate(d.timestamp), d.roomId, d.player].concat(dCells(d))));
+  const combined = [gameHead.concat(demoNames.map(n => 'P1 ' + n), demoNames.map(n => 'P2 ' + n))]
+    .concat(DASH.rows.map(r => gameCells(r).concat(dCells(demoOf(r.roomId, 1)), dCells(demoOf(r.roomId, 2)))));
+
+  const wb = XLSX.utils.book_new();
+  [['Games', games], ['Demographics', demo], ['Combined', combined]].forEach(([name, aoa]) => {
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = aoa[0].map(h => ({ wch: Math.max(10, String(h).length + 2) }));
+    ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  });
+  const d = new Date(), pad = x => String(x).padStart(2, '0');
+  XLSX.writeFile(wb, `Ultimatum_Game_Results_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.xlsx`);
+}
+
+/* ===================== RESUME AFTER REFRESH ===================== */
+(async function resume() {
+  const saved = store.get();
+  if (!saved) return;
+  const r = await api({ action: 'getState', roomId: saved.roomId, role: saved.role }, { quiet: true });
+  if (!r || !r.ok) { store.clear(); return; }
+  S.roomId = saved.roomId; S.role = saved.role; S.state = r.state;
+  const st = r.state;
+  if (st.status === 'cancelled' || st.status === 'expired') { store.clear(); return; }
+  if (st.status === 'finished') goSummary();
+  else if (st.status === 'playing') goGame();
+  else if (st[`p${S.role}Ready`]) goExplain();
+  else goWait();
+})();
+</script>
+</body>
+</html>
